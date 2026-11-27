@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>معرض الأعمال</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --play-green: #01875f;
+      --play-green-hover: #016b4b;
+      --bg: #ffffff;
+      --surface: #f8f9fa;
+      --text: #202124;
+      --muted: #5f6368;
+      --border: #e8eaed;
+      --blue: #1a73e8;
+    }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+    /* الشريط العلوي */
+    header {
+      position: sticky; top: 0; z-index: 100; background: #ffffff;
+      border-bottom: 1px solid var(--border); padding: 12px 16px;
+    }
+    .header-inner {
+      max-width: 960px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .store-brand { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .store-brand img {
+      width: 40px; height: 40px; border-radius: 10px; object-fit: cover;
+      border: 1px solid var(--border); background: #f1f3f4;
+    }
+    .store-brand h1 { font-size: 17px; font-weight: 800; color: var(--text); line-height: 1.3; }
+    .about-trigger {
+      background: #e6f4ea; color: var(--play-green); border: none;
+      padding: 7px 14px; border-radius: 20px; font-size: 13px; font-weight: 700;
+      cursor: pointer; white-space: nowrap;
+    }
+
+    /* البحث والتصنيفات */
+    .controls { max-width: 960px; margin: 14px auto 0; padding: 0 16px; }
+    .search-box {
+      display: flex; align-items: center; background: #f1f3f4;
+      border-radius: 28px; padding: 4px 16px; margin-bottom: 14px;
+      border: 1.5px solid transparent; transition: 0.2s;
+    }
+    .search-box:focus-within { background: #fff; border-color: var(--play-green); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .search-box input {
+      flex: 1; border: none; background: transparent; padding: 10px 8px;
+      font-size: 14px; outline: none; color: var(--text);
+    }
+
+    .chips {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .chips::-webkit-scrollbar { display: none; }
+    .chip {
+      padding: 7px 15px; border-radius: 8px; border: 1px solid var(--border);
+      background: #fff; color: var(--muted); font-size: 13px; font-weight: 700;
+      white-space: nowrap; cursor: pointer; transition: 0.2s;
+    }
+    .chip.active { background: #e6f4ea; color: var(--play-green); border-color: #ceead6; }
+
+    /* قائمة المواقع */
+    .container { max-width: 960px; margin: 12px auto; padding: 0 16px; }
+    .section-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin: 12px 0 14px;
+    }
+    .section-head h2 { font-size: 18px; font-weight: 800; }
+    .section-head span { font-size: 13px; color: var(--muted); }
+
+    .apps-grid {
+      display: grid; grid-template-columns: 1fr; gap: 12px;
+    }
+    @media (min-width: 640px) {
+      .apps-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    }
+    @media (min-width: 900px) {
+      .apps-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+
+    /* البطاقة الخارجية */
+    .app-card {
+      padding: 14px; border-radius: 16px; border: 1px solid var(--border);
+      background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+      display: flex; flex-direction: column; gap: 12px;
+    }
+    .card-top {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .serial-badge {
+      min-width: 28px; height: 28px; padding: 0 6px;
+      border-radius: 8px; background: #e6f4ea; color: var(--play-green);
+      font-size: 13px; font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0; border: 1px solid #ceead6;
+    }
+    .app-icon {
+      width: 58px; height: 58px; border-radius: 14px; object-fit: cover;
+      border: 1px solid var(--border); background: #f8f9fa; flex-shrink: 0;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    .app-info { flex: 1; min-width: 0; }
+    .app-name {
+      font-size: 15px; font-weight: 800; color: var(--text);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .app-owner {
+      font-size: 12px; color: var(--play-green); font-weight: 700; margin: 2px 0 3px;
+    }
+    .app-stats {
+      font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px;
+    }
+
+    /* الأزرار الخارجية (دخول - نسخ - بيانات الموقع) */
+    .card-actions {
+      display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 8px;
+      padding-top: 10px; border-top: 1px solid #f1f3f4;
+    }
+    .c-btn {
+      border: none; border-radius: 9px; padding: 8px 6px;
+      font-size: 12px; font-weight: 700; cursor: pointer;
+      transition: 0.15s; text-align: center; white-space: nowrap;
+    }
+    .c-btn-enter {
+      background: var(--play-green); color: #ffffff;
+    }
+    .c-btn-enter:active { background: var(--play-green-hover); }
+    .c-btn-copy {
+      background: #e6f4ea; color: var(--play-green);
+      border: 1px solid #ceead6;
+    }
+    .c-btn-info {
+      background: #e8f0fe; color: var(--blue);
+      border: 1px solid #d2e3fc;
+    }
+
+    /* نافذة تفاصيل الموقع */
+    .modal-overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.48); z-index: 500;
+      display: none; align-items: flex-end; justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-sheet {
+      background: #fff; width: 100%; max-width: 540px; max-height: 90vh;
+      overflow-y: auto; border-radius: 24px 24px 0 0; padding: 22px 20px 28px;
+      position: relative;
+    }
+    @media (min-width: 600px) {
+      .modal-overlay { align-items: center; padding: 16px; }
+      .modal-sheet { border-radius: 20px; }
+    }
+    .close-btn {
+      position: absolute; top: 16px; left: 16px;
+      background: #f1f3f4; border: none; width: 34px; height: 34px;
+      border-radius: 50%; font-size: 20px; cursor: pointer; color: var(--text);
+    }
+
+    .detail-head { display: flex; gap: 16px; align-items: center; margin-bottom: 18px; padding-left: 36px; }
+    .detail-icon {
+      width: 78px; height: 78px; border-radius: 20px; object-fit: cover;
+      border: 1px solid var(--border); box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    .detail-title { font-size: 20px; font-weight: 800; color: var(--text); line-height: 1.3; }
+    .detail-owner { font-size: 14px; font-weight: 700; color: var(--play-green); margin-top: 2px; }
+    .detail-serial {
+      display: inline-block; font-size: 11px; font-weight: 800;
+      background: #e6f4ea; color: var(--play-green);
+      padding: 2px 8px; border-radius: 6px; margin-bottom: 4px;
+    }
+
+    .metrics-bar {
+      display: grid; grid-template-columns: repeat(3, 1fr); text-align: center;
+      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+      padding: 12px 0; margin-bottom: 18px;
+    }
+    .metric-item { border-left: 1px solid var(--border); padding: 0 6px; }
+    .metric-item:last-child { border-left: none; }
+    .metric-val { font-size: 15px; font-weight: 800; color: var(--text); display: block; }
+    .metric-lbl { font-size: 11px; color: var(--muted); }
+
+    .action-row { display: flex; gap: 10px; margin-bottom: 20px; }
+    .btn-visit {
+      flex: 2; background: var(--play-green); color: #fff; border: none;
+      padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: 0.2s;
+    }
+    .btn-visit:hover { background: var(--play-green-hover); }
+    .btn-copy {
+      flex: 1; background: #fff; color: var(--play-green);
+      border: 1.5px solid var(--play-green); padding: 12px; border-radius: 10px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+    }
+
+    .desc-box h3 { font-size: 15px; font-weight: 800; margin-bottom: 6px; }
+    .desc-box p { font-size: 14px; color: var(--muted); line-height: 1.75; white-space: pre-line; }
+
+    /* نافذة لمحة عني */
+    .about-center { text-align: center; padding: 10px 6px; }
+    .about-center img {
+      width: 84px; height: 84px; border-radius: 20px; object-fit: cover;
+      border: 1px solid var(--border); margin-bottom: 12px;
+    }
+    .about-center h2 { font-size: 20px; font-weight: 800; margin-bottom: 10px; }
+    .about-center p { font-size: 14px; color: var(--muted); line-height: 1.8; white-space: pre-line; }
+
+    #toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: #202124; color: #fff; padding: 10px 22px; border-radius: 24px;
+      font-size: 13px; font-weight: 600; z-index: 9999; display: none;
+      white-space: nowrap;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="store-brand" onclick="openAboutModal()">
+        <img id="storeLogo" src="https://cdn-icons-png.flaticon.com/512/1006/1006771.png" alt="Logo">
+        <h1 id="storeName">معرض الأعمال</h1>
+      </div>
+      <button class="about-trigger" onclick="openAboutModal()">لمحة عني</button>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="search-box">
+      <span>🔍</span>
+      <input type="text" id="searchInput" placeholder="ابحث عن موقع أو مالك..." oninput="renderSites()">
+    </div>
+    <div class="chips" id="categoryChips"></div>
+  </div>
+
+  <div class="container">
+    <div class="section-head">
+      <h2>المواقع المنشورة</h2>
+      <span id="sitesCounter">0 موقع</span>
+    </div>
+    <div class="apps-grid" id="appsGrid"></div>
+  </div>
+
+  <!-- نافذة تفاصيل الموقع -->
+  <div id="detailModal" class="modal-overlay" onclick="if(event.target===this) closeModal('detailModal')">
+    <div class="modal-sheet">
+      <button class="close-btn" onclick="closeModal('detailModal')">×</button>
+      <div class="detail-head">
+        <img id="dLogo" class="detail-icon" src="">
+        <div>
+          <span id="dSerial" class="detail-serial">#1</span>
+          <div id="dTitle" class="detail-title"></div>
+          <div id="dOwner" class="detail-owner"></div>
+        </div>
+      </div>
+
+      <div class="metrics-bar">
+        <div class="metric-item">
+          <span id="dVisits" class="metric-val">0</span>
+          <span class="metric-lbl">الزيارات</span>
+        </div>
+        <div class="metric-item">
+          <span id="dDate" class="metric-val">-</span>
+          <span class="metric-lbl">تاريخ الإصدار</span>
+        </div>
+        <div class="metric-item">
+          <span id="dCat" class="metric-val">-</span>
+          <span class="metric-lbl">التصنيف</span>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="btn-visit" id="visitBtn">فتح الموقع</button>
+        <button class="btn-copy" id="copyBtn">نسخ الرابط</button>
+      </div>
+
+      <div class="desc-box">
+        <h3>لمحة عن هذا الموقع</h3>
+        <p id="dDesc"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة لمحة عني -->
+  <div id="aboutModal" class="modal-overlay" onclick="if(event.target===this) closeModal('aboutModal')">
+    <div class="modal-sheet">
+      <button class="close-btn" onclick="closeModal('aboutModal')">×</button>
+      <div class="about-center">
+        <img id="aboutLogo" src="">
+        <h2 id="aboutTitle">معرض الأعمال</h2>
+        <p id="aboutText"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast"></div>
+
+  <script>
+    const SUPABASE_URL = 'https://tzlcritzhgonvzcarsfa.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_17HmFfNRnDRFb23RQTeNAw_svAPeCl5';
+    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    const DEFAULT_LOGO = 'https://cdn-icons-png.flaticon.com/512/1006/1006771.png';
+    let allSites = [];
+    let activeCategory = 'الكل';
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.style.display = 'block';
+      setTimeout(() => t.style.display = 'none', 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[m]));
+    }
+
+    function copyTextSafe(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast('تم نسخ رابط الموقع'))
+          .catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('تم نسخ رابط الموقع');
+      } catch (e) {
+        showToast('تعذر النسخ تلقائياً');
+      }
+      document.body.removeChild(ta);
+    }
+
+    async function init() {
+      const { data: settings } = await db
+        .from('store_settings')
+        .select('store_name, logo_url, about_me')
+        .eq('id', 1)
+        .single();
+
+      if (settings) {
+        const name = settings.store_name || 'معرض الأعمال';
+        const logo = settings.logo_url || DEFAULT_LOGO;
+        document.title = name;
+        document.getElementById('storeName').textContent = name;
+        document.getElementById('storeLogo').src = logo;
+        document.getElementById('aboutTitle').textContent = name;
+        document.getElementById('aboutLogo').src = logo;
+        document.getElementById('aboutText').textContent = settings.about_me || 'مرحباً بكم في معرض أعمالي.';
+      }
+
+      // جلب المواقع بترتيب الإضافة لإعطاء رقم تسلسلي ثابت 1, 2, 3...
+      const { data: sites } = await db
+        .from('public_websites')
+        .select('*')
+        .order('created_at', { ascending: true });
+
+      allSites = (sites || []).map((s, idx) => ({
+        ...s,
+        serial: idx + 1
+      }));
+
+      buildCategories();
+      renderSites();
+    }
+
+    function buildCategories() {
+      const cats = ['الكل', ...new Set(allSites.map(s => s.category).filter(Boolean))];
+      document.getElementById('categoryChips').innerHTML = cats.map(c => `
+        <button class="chip ${c === activeCategory ? 'active' : ''}" onclick="selectCategory('${escapeHtml(c)}')">
+          ${escapeHtml(c)}
+        </button>
+      `).join('');
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      buildCategories();
+      renderSites();
+    }
+
+    function renderSites() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = allSites.filter(s => {
+        const matchCat = activeCategory === 'الكل' || s.category === activeCategory;
+        const matchQ = !q ||
+          String(s.serial) === q ||
+          (s.title || '').toLowerCase().includes(q) ||
+          (s.owner_name || '').toLowerCase().includes(q) ||
+          (s.description || '').toLowerCase().includes(q);
+        return matchCat && matchQ;
+      });
+
+      document.getElementById('sitesCounter').textContent = filtered.length + ' موقع';
+      const grid = document.getElementById('appsGrid');
+
+      if (!filtered.length) {
+        grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#5f6368;padding:30px 0;">لا توجد مواقع مطابقة</p>';
+        return;
+      }
+
+      grid.innerHTML = filtered.map(s => `
+        <div class="app-card">
+          <div class="card-top">
+            <div class="serial-badge">${s.serial}</div>
+            <img class="app-icon" src="${escapeHtml(s.logo_url || DEFAULT_LOGO)}" onerror="this.src='${DEFAULT_LOGO}'">
+            <div class="app-info">
+              <div class="app-name">${escapeHtml(s.title)}</div>
+              <div class="app-owner">${escapeHtml(s.owner_name)}</div>
+              <div class="app-stats">
+                <span>👁️ ${s.visits || 0}</span>
+                <span>•</span>
+                <span>${escapeHtml(s.category || 'عام')}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card-actions">
+            <button class="c-btn c-btn-enter" onclick="visitSiteById(${s.id})">دخول</button>
+            <button class="c-btn c-btn-copy" onclick="copySiteById(${s.id})">نسخ</button>
+            <button class="c-btn c-btn-info" onclick="openSiteDetail(${s.id})">بيانات الموقع</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openSiteDetail(id) {
+      const s = allSites.find(x => x.id === id);
+      if (!s) return;
+
+      document.getElementById('dSerial').textContent = 'رقم ' + s.serial;
+      document.getElementById('dLogo').src = s.logo_url || DEFAULT_LOGO;
+      document.getElementById('dTitle').textContent = s.title;
+      document.getElementById('dOwner').textContent = s.owner_name;
+      document.getElementById('dVisits').textContent = s.visits || 0;
+      document.getElementById('dDate').textContent = s.release_date || '-';
+      document.getElementById('dCat').textContent = s.category || 'عام';
+      document.getElementById('dDesc').textContent = s.description || 'لا يوجد وصف إضافي.';
+
+      document.getElementById('visitBtn').onclick = () => visitSiteById(s.id);
+      document.getElementById('copyBtn').onclick = () => copySiteById(s.id);
+
+      document.getElementById('detailModal').classList.add('open');
+    }
+
+    function copySiteById(id) {
+      const s = allSites.find(x => x.id === id);
+      if (s && s.url) copyTextSafe(s.url);
+    }
+
+    async function visitSiteById(id) {
+      const site = allSites.find(x => x.id === id);
+      if (!site) return;
+
+      window.open(site.url, '_blank');
+
+      const { data: newCount } = await db.rpc('increment_visits', { site_id: site.id });
+      site.visits = typeof newCount === 'number' ? newCount : (site.visits || 0) + 1;
+
+      if (document.getElementById('detailModal').classList.contains('open')) {
+        document.getElementById('dVisits').textContent = site.visits;
+      }
+      renderSites();
+    }
+
+    function openAboutModal() {
+      document.getElementById('aboutModal').classList.add('open');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    init();
+  </script>
+</body>
+</html>
