@@ -5,12 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>معرض الأعمال</title>
   <link rel="preconnect" href="https://tzlcritzhgonvzcarsfa.supabase.co">
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     :root {
       --play-green: #01875f;
-      --play-green-hover: #016b4b;
+      --play-green-dark: #016b4b;
       --bg: #ffffff;
+      --surface: #f4f7f6;
       --text: #202124;
       --muted: #5f6368;
       --border: #e8eaed;
@@ -19,6 +20,7 @@
     * { box-sizing: border-box; font-family: 'Cairo', Tahoma, Arial, sans-serif; margin: 0; padding: 0; }
     body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
 
+    /* الشريط العلوي */
     header {
       position: sticky; top: 0; z-index: 100; background: #ffffff;
       border-bottom: 1px solid var(--border); padding: 12px 16px;
@@ -39,6 +41,7 @@
       cursor: pointer; white-space: nowrap;
     }
 
+    /* البحث والتصنيفات */
     .controls { max-width: 960px; margin: 14px auto 0; padding: 0 16px; }
     .search-box {
       display: flex; align-items: center; background: #f1f3f4;
@@ -63,6 +66,7 @@
     }
     .chip.active { background: #e6f4ea; color: var(--play-green); border-color: #ceead6; }
 
+    /* قائمة المواقع */
     .container { max-width: 960px; margin: 12px auto; padding: 0 16px; }
     .section-head {
       display: flex; justify-content: space-between; align-items: center;
@@ -113,6 +117,170 @@
     .c-btn-copy { background: #e6f4ea; color: var(--play-green); border: 1px solid #ceead6; }
     .c-btn-info { background: #e8f0fe; color: var(--blue); border: 1px solid #d2e3fc; }
 
+    /* =========================================
+       صفحة بيانات الموقع الكاملة (الاحترافية للتصوير)
+       ========================================= */
+    #detailPage {
+      position: fixed; inset: 0; z-index: 600;
+      background: linear-gradient(180deg, #eef6f3 0%, #f8fafb 100%);
+      display: none; flex-direction: column;
+      overflow-y: auto;
+    }
+    #detailPage.open { display: flex; }
+
+    .dp-topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 16px; max-width: 560px; width: 100%; margin: 0 auto;
+    }
+    .dp-back-btn {
+      background: #ffffff; color: var(--text); border: 1px solid var(--border);
+      padding: 7px 14px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .dp-snap-btn {
+      background: #e6f4ea; color: var(--play-green); border: 1px solid #ceead6;
+      padding: 7px 14px; border-radius: 12px; font-size: 13px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 5px;
+    }
+
+    .dp-wrapper {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      padding: 6px 14px 20px; width: 100%; max-width: 540px; margin: 0 auto;
+    }
+
+    .poster-card {
+      width: 100%; background: #ffffff; border-radius: 26px;
+      overflow: hidden; border: 1px solid #e2e8e6;
+      box-shadow: 0 14px 36px rgba(1, 135, 95, 0.10);
+    }
+
+    /* الترويسة الخضراء للبوستر */
+    .poster-hero {
+      background: linear-gradient(135deg, #01875f 0%, #00a876 100%);
+      padding: 18px 18px 54px; position: relative; text-align: center;
+      color: #ffffff; overflow: hidden;
+    }
+    .poster-hero::before, .poster-hero::after {
+      content: ''; position: absolute; border-radius: 50%;
+      background: rgba(255,255,255,0.09); pointer-events: none;
+    }
+    .poster-hero::before { width: 140px; height: 140px; top: -50px; right: -40px; }
+    .poster-hero::after { width: 110px; height: 110px; bottom: -40px; left: -30px; }
+
+    .hero-badges {
+      display: flex; justify-content: space-between; align-items: center;
+      position: relative; z-index: 2;
+    }
+    .hero-pill {
+      background: rgba(255,255,255,0.20); backdrop-filter: blur(4px);
+      padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 800;
+      color: #ffffff; border: 1px solid rgba(255,255,255,0.28);
+    }
+
+    /* شعار الموقع البارز */
+    .poster-logo-wrap {
+      margin-top: -46px; display: flex; justify-content: center;
+      position: relative; z-index: 3;
+    }
+    .poster-logo {
+      width: 96px; height: 96px; border-radius: 24px; object-fit: cover;
+      border: 4px solid #ffffff; background: #ffffff;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.14);
+    }
+
+    .poster-body { padding: 12px 18px 18px; text-align: center; }
+    .poster-title {
+      font-size: 22px; font-weight: 900; color: var(--text);
+      line-height: 1.3; margin-bottom: 6px;
+    }
+    .poster-owner {
+      display: inline-block; background: #e6f4ea; color: var(--play-green);
+      padding: 4px 14px; border-radius: 20px; font-size: 13px; font-weight: 800;
+      margin-bottom: 16px;
+    }
+
+    /* البطاقات الملونة للبيانات */
+    .poster-stats {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-bottom: 16px;
+    }
+    .p-stat {
+      border-radius: 14px; padding: 10px 6px; text-align: center;
+      border: 1px solid transparent;
+    }
+    .p-stat.green { background: #effaf5; border-color: #d1f0e1; }
+    .p-stat.blue { background: #eff5ff; border-color: #d4e4ff; }
+    .p-stat.amber { background: #fff8eb; border-color: #fde6b9; }
+
+    .p-stat-val {
+      display: block; font-size: 14px; font-weight: 800; color: var(--text);
+      margin-bottom: 2px; word-break: break-word;
+    }
+    .p-stat.green .p-stat-val { color: #017552; }
+    .p-stat.blue .p-stat-val { color: #1558b0; }
+    .p-stat.amber .p-stat-val { color: #b06000; }
+    .p-stat-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+
+    /* صندوق الوصف */
+    .poster-desc {
+      background: #f8f9fa; border: 1px solid var(--border);
+      border-right: 4px solid var(--play-green);
+      border-radius: 14px; padding: 12px 14px; text-align: right;
+      margin-bottom: 16px;
+    }
+    .poster-desc-title {
+      font-size: 12px; font-weight: 800; color: var(--play-green);
+      margin-bottom: 4px;
+    }
+    .poster-desc p {
+      font-size: 13.5px; color: #3c4043; line-height: 1.75; white-space: pre-line;
+    }
+
+    /* أزرار التفاعل داخل الصفحة */
+    .poster-actions {
+      display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px;
+      margin-bottom: 16px;
+    }
+    .btn-visit {
+      background: var(--play-green); color: #fff; border: none;
+      padding: 11px; border-radius: 12px; font-size: 14px; font-weight: 800;
+      cursor: pointer; box-shadow: 0 4px 12px rgba(1, 135, 95, 0.25);
+    }
+    .btn-copy {
+      background: #ffffff; color: var(--play-green);
+      border: 1.5px solid var(--play-green); padding: 11px;
+      border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+
+    /* توقيع البراند الخاص بك (يظهر في كل لقطة شاشة) */
+    .poster-footer {
+      background: #f4f7f6; border-top: 1px dashed #d5dfdc;
+      padding: 12px 16px; display: flex; align-items: center;
+      justify-content: center; gap: 10px;
+    }
+    .poster-footer img {
+      width: 36px; height: 36px; border-radius: 10px; object-fit: cover;
+      border: 1px solid #d5dfdc; background: #fff;
+    }
+    .poster-footer-text { text-align: right; }
+    .poster-footer-text small {
+      display: block; font-size: 10.5px; color: var(--muted); font-weight: 700;
+    }
+    .poster-footer-text strong {
+      display: block; font-size: 13.5px; color: var(--text); font-weight: 900;
+    }
+
+    /* وضع التصوير الصافي (يخفي الأزرار العلوية وأزرار الفتح والنسخ) */
+    #detailPage.snap-mode .dp-topbar,
+    #detailPage.snap-mode .poster-actions {
+      display: none !important;
+    }
+    #detailPage.snap-mode .dp-wrapper {
+      padding: 18px 14px;
+    }
+
+    /* نافذة لمحة عني */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.48); z-index: 500;
       display: none; align-items: flex-end; justify-content: center;
@@ -132,44 +300,6 @@
       background: #f1f3f4; border: none; width: 34px; height: 34px;
       border-radius: 50%; font-size: 20px; cursor: pointer; color: var(--text);
     }
-
-    .detail-head { display: flex; gap: 16px; align-items: center; margin-bottom: 18px; padding-left: 36px; }
-    .detail-icon {
-      width: 78px; height: 78px; border-radius: 20px; object-fit: cover;
-      border: 1px solid var(--border);
-    }
-    .detail-title { font-size: 20px; font-weight: 800; color: var(--text); line-height: 1.3; }
-    .detail-owner { font-size: 14px; font-weight: 700; color: var(--play-green); margin-top: 2px; }
-    .detail-serial {
-      display: inline-block; font-size: 11px; font-weight: 800;
-      background: #e6f4ea; color: var(--play-green);
-      padding: 2px 8px; border-radius: 6px; margin-bottom: 4px;
-    }
-
-    .metrics-bar {
-      display: grid; grid-template-columns: repeat(3, 1fr); text-align: center;
-      border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
-      padding: 12px 0; margin-bottom: 18px;
-    }
-    .metric-item { border-left: 1px solid var(--border); padding: 0 6px; }
-    .metric-item:last-child { border-left: none; }
-    .metric-val { font-size: 15px; font-weight: 800; color: var(--text); display: block; }
-    .metric-lbl { font-size: 11px; color: var(--muted); }
-
-    .action-row { display: flex; gap: 10px; margin-bottom: 20px; }
-    .btn-visit {
-      flex: 2; background: var(--play-green); color: #fff; border: none;
-      padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer;
-    }
-    .btn-copy {
-      flex: 1; background: #fff; color: var(--play-green);
-      border: 1.5px solid var(--play-green); padding: 12px; border-radius: 10px;
-      font-size: 14px; font-weight: 700; cursor: pointer;
-    }
-
-    .desc-box h3 { font-size: 15px; font-weight: 800; margin-bottom: 6px; }
-    .desc-box p { font-size: 14px; color: var(--muted); line-height: 1.75; white-space: pre-line; }
-
     .about-center { text-align: center; padding: 10px 6px; }
     .about-center img {
       width: 84px; height: 84px; border-radius: 20px; object-fit: cover;
@@ -221,50 +351,71 @@
     </div>
   </div>
 
-  <!-- نافذة تفاصيل الموقع -->
-  <div id="detailModal" class="modal-overlay" onclick="if(event.target===this) closeModal('detailModal')">
-    <div class="modal-sheet">
-      <button class="close-btn" onclick="closeModal('detailModal')">×</button>
-      <div class="detail-head">
-        <img id="dLogo" class="detail-icon" src="">
-        <div>
-          <span id="dSerial" class="detail-serial">#1</span>
-          <div id="dTitle" class="detail-title"></div>
-          <div id="dOwner" class="detail-owner"></div>
-        </div>
-      </div>
+  <!-- صفحة بيانات الموقع الكاملة (الاحترافية للتصوير) -->
+  <div id="detailPage" onclick="exitSnapModeIfActive()">
+    <div class="dp-topbar" onclick="event.stopPropagation()">
+      <button class="dp-back-btn" onclick="closeDetailPage()">➜ رجوع</button>
+      <button class="dp-snap-btn" onclick="enterSnapMode()">📸 وضع التصوير</button>
+    </div>
 
-      <div class="metrics-bar">
-        <div class="metric-item">
-          <span id="dVisits" class="metric-val">0</span>
-          <span class="metric-lbl">الزيارات</span>
+    <div class="dp-wrapper">
+      <div class="poster-card">
+        <div class="poster-hero">
+          <div class="hero-badges">
+            <span id="dSerial" class="hero-pill">عمل رقم #1</span>
+            <span id="dHeroCat" class="hero-pill">موقع إلكتروني</span>
+          </div>
         </div>
-        <div class="metric-item">
-          <span id="dDate" class="metric-val">-</span>
-          <span class="metric-lbl">تاريخ الإصدار</span>
-        </div>
-        <div class="metric-item">
-          <span id="dCat" class="metric-val">-</span>
-          <span class="metric-lbl">التصنيف</span>
-        </div>
-      </div>
 
-      <div class="action-row">
-        <button class="btn-visit" id="visitBtn">فتح الموقع</button>
-        <button class="btn-copy" id="copyBtn">نسخ الرابط</button>
-      </div>
+        <div class="poster-logo-wrap">
+          <img id="dLogo" class="poster-logo" src="">
+        </div>
 
-      <div class="desc-box">
-        <h3>لمحة عن هذا الموقع</h3>
-        <p id="dDesc"></p>
+        <div class="poster-body">
+          <div id="dTitle" class="poster-title"></div>
+          <div id="dOwner" class="poster-owner"></div>
+
+          <div class="poster-stats">
+            <div class="p-stat green">
+              <span id="dVisits" class="p-stat-val">0</span>
+              <span class="p-stat-lbl">الزيارات</span>
+            </div>
+            <div class="p-stat blue">
+              <span id="dDate" class="p-stat-val">-</span>
+              <span class="p-stat-lbl">تاريخ الإصدار</span>
+            </div>
+            <div class="p-stat amber">
+              <span id="dCat" class="p-stat-val">-</span>
+              <span class="p-stat-lbl">التصنيف</span>
+            </div>
+          </div>
+
+          <div class="poster-desc">
+            <div class="poster-desc-title">لمحة عن هذا الموقع</div>
+            <p id="dDesc"></p>
+          </div>
+
+          <div class="poster-actions" onclick="event.stopPropagation()">
+            <button class="btn-visit" id="visitBtn">فتح الموقع</button>
+            <button class="btn-copy" id="copyBtn">نسخ الرابط</button>
+          </div>
+        </div>
+
+        <div class="poster-footer">
+          <img id="footerBrandLogo" src="https://cdn-icons-png.flaticon.com/512/1006/1006771.png" alt="Brand">
+          <div class="poster-footer-text">
+            <small>من تصميم وتطوير</small>
+            <strong id="footerBrandName">معرض الأعمال</strong>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <!-- نافذة لمحة عني -->
-  <div id="aboutModal" class="modal-overlay" onclick="if(event.target===this) closeModal('aboutModal')">
+  <div id="aboutModal" class="modal-overlay" onclick="if(event.target===this) closeAboutModal()">
     <div class="modal-sheet">
-      <button class="close-btn" onclick="closeModal('aboutModal')">×</button>
+      <button class="close-btn" onclick="closeAboutModal()">×</button>
       <div class="about-center">
         <img id="aboutLogo" src="">
         <h2 id="aboutTitle">معرض الأعمال</h2>
@@ -340,6 +491,8 @@
       document.getElementById('aboutTitle').textContent = name;
       document.getElementById('aboutLogo').src = logo;
       document.getElementById('aboutText').textContent = settings.about_me || 'مرحباً بكم في معرض أعمالي.';
+      document.getElementById('footerBrandName').textContent = name;
+      document.getElementById('footerBrandLogo').src = logo;
     }
 
     function applySites(sites) {
@@ -348,7 +501,6 @@
       renderSites();
     }
 
-    // 1) العرض الفوري من الذاكرة المحلية إذا وجدت
     function loadFromCache() {
       try {
         const cachedSet = localStorage.getItem(CACHE_SETTINGS);
@@ -358,7 +510,6 @@
       } catch (e) {}
     }
 
-    // 2) جلب أحدث البيانات من السيرفر بالتوازي وبشكل مباشر بدون مكتبات خارجية
     async function syncFromServer() {
       try {
         const [setRes, sitesRes] = await Promise.all([
@@ -451,10 +602,11 @@
       const s = allSites.find(x => x.id === id);
       if (!s) return;
 
-      document.getElementById('dSerial').textContent = 'رقم ' + s.serial;
+      document.getElementById('dSerial').textContent = 'عمل رقم #' + s.serial;
+      document.getElementById('dHeroCat').textContent = s.category || 'موقع إلكتروني';
       document.getElementById('dLogo').src = s.logo_url || DEFAULT_LOGO;
       document.getElementById('dTitle').textContent = s.title;
-      document.getElementById('dOwner').textContent = s.owner_name;
+      document.getElementById('dOwner').textContent = 'المالك: ' + s.owner_name;
       document.getElementById('dVisits').textContent = s.visits || 0;
       document.getElementById('dDate').textContent = s.release_date || '-';
       document.getElementById('dCat').textContent = s.category || 'عام';
@@ -463,7 +615,29 @@
       document.getElementById('visitBtn').onclick = () => visitSiteById(s.id);
       document.getElementById('copyBtn').onclick = () => copySiteById(s.id);
 
-      document.getElementById('detailModal').classList.add('open');
+      const page = document.getElementById('detailPage');
+      page.classList.remove('snap-mode');
+      page.classList.add('open');
+      page.scrollTop = 0;
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDetailPage() {
+      const page = document.getElementById('detailPage');
+      page.classList.remove('open', 'snap-mode');
+      document.body.style.overflow = '';
+    }
+
+    function enterSnapMode() {
+      document.getElementById('detailPage').classList.add('snap-mode');
+      showToast('التقط الشاشة الآن — المس أي مكان للعودة');
+    }
+
+    function exitSnapModeIfActive() {
+      const page = document.getElementById('detailPage');
+      if (page.classList.contains('snap-mode')) {
+        page.classList.remove('snap-mode');
+      }
     }
 
     function copySiteById(id) {
@@ -490,14 +664,14 @@
       }
 
       localStorage.setItem(CACHE_SITES, JSON.stringify(allSites));
-      if (document.getElementById('detailModal').classList.contains('open')) {
+      if (document.getElementById('detailPage').classList.contains('open')) {
         document.getElementById('dVisits').textContent = site.visits;
       }
       renderSites();
     }
 
     function openAboutModal() { document.getElementById('aboutModal').classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function closeAboutModal() { document.getElementById('aboutModal').classList.remove('open'); }
 
     loadFromCache();
     syncFromServer();
