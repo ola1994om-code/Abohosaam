@@ -4,23 +4,21 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>معرض الأعمال</title>
+  <link rel="preconnect" href="https://tzlcritzhgonvzcarsfa.supabase.co">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     :root {
       --play-green: #01875f;
       --play-green-hover: #016b4b;
       --bg: #ffffff;
-      --surface: #f8f9fa;
       --text: #202124;
       --muted: #5f6368;
       --border: #e8eaed;
       --blue: #1a73e8;
     }
-    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; margin: 0; padding: 0; }
+    * { box-sizing: border-box; font-family: 'Cairo', Tahoma, Arial, sans-serif; margin: 0; padding: 0; }
     body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
 
-    /* الشريط العلوي */
     header {
       position: sticky; top: 0; z-index: 100; background: #ffffff;
       border-bottom: 1px solid var(--border); padding: 12px 16px;
@@ -41,7 +39,6 @@
       cursor: pointer; white-space: nowrap;
     }
 
-    /* البحث والتصنيفات */
     .controls { max-width: 960px; margin: 14px auto 0; padding: 0 16px; }
     .search-box {
       display: flex; align-items: center; background: #f1f3f4;
@@ -62,11 +59,10 @@
     .chip {
       padding: 7px 15px; border-radius: 8px; border: 1px solid var(--border);
       background: #fff; color: var(--muted); font-size: 13px; font-weight: 700;
-      white-space: nowrap; cursor: pointer; transition: 0.2s;
+      white-space: nowrap; cursor: pointer;
     }
     .chip.active { background: #e6f4ea; color: var(--play-green); border-color: #ceead6; }
 
-    /* قائمة المواقع */
     .container { max-width: 960px; margin: 12px auto; padding: 0 16px; }
     .section-head {
       display: flex; justify-content: space-between; align-items: center;
@@ -75,25 +71,16 @@
     .section-head h2 { font-size: 18px; font-weight: 800; }
     .section-head span { font-size: 13px; color: var(--muted); }
 
-    .apps-grid {
-      display: grid; grid-template-columns: 1fr; gap: 12px;
-    }
-    @media (min-width: 640px) {
-      .apps-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
-    }
-    @media (min-width: 900px) {
-      .apps-grid { grid-template-columns: repeat(3, 1fr); }
-    }
+    .apps-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    @media (min-width: 640px) { .apps-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; } }
+    @media (min-width: 900px) { .apps-grid { grid-template-columns: repeat(3, 1fr); } }
 
-    /* البطاقة الخارجية */
     .app-card {
       padding: 14px; border-radius: 16px; border: 1px solid var(--border);
       background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.03);
       display: flex; flex-direction: column; gap: 12px;
     }
-    .card-top {
-      display: flex; align-items: center; gap: 12px;
-    }
+    .card-top { display: flex; align-items: center; gap: 12px; }
     .serial-badge {
       min-width: 28px; height: 28px; padding: 0 6px;
       border-radius: 8px; background: #e6f4ea; color: var(--play-green);
@@ -104,21 +91,15 @@
     .app-icon {
       width: 58px; height: 58px; border-radius: 14px; object-fit: cover;
       border: 1px solid var(--border); background: #f8f9fa; flex-shrink: 0;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
     }
     .app-info { flex: 1; min-width: 0; }
     .app-name {
       font-size: 15px; font-weight: 800; color: var(--text);
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    .app-owner {
-      font-size: 12px; color: var(--play-green); font-weight: 700; margin: 2px 0 3px;
-    }
-    .app-stats {
-      font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px;
-    }
+    .app-owner { font-size: 12px; color: var(--play-green); font-weight: 700; margin: 2px 0 3px; }
+    .app-stats { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
 
-    /* الأزرار الخارجية (دخول - نسخ - بيانات الموقع) */
     .card-actions {
       display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 8px;
       padding-top: 10px; border-top: 1px solid #f1f3f4;
@@ -126,22 +107,12 @@
     .c-btn {
       border: none; border-radius: 9px; padding: 8px 6px;
       font-size: 12px; font-weight: 700; cursor: pointer;
-      transition: 0.15s; text-align: center; white-space: nowrap;
+      text-align: center; white-space: nowrap;
     }
-    .c-btn-enter {
-      background: var(--play-green); color: #ffffff;
-    }
-    .c-btn-enter:active { background: var(--play-green-hover); }
-    .c-btn-copy {
-      background: #e6f4ea; color: var(--play-green);
-      border: 1px solid #ceead6;
-    }
-    .c-btn-info {
-      background: #e8f0fe; color: var(--blue);
-      border: 1px solid #d2e3fc;
-    }
+    .c-btn-enter { background: var(--play-green); color: #ffffff; }
+    .c-btn-copy { background: #e6f4ea; color: var(--play-green); border: 1px solid #ceead6; }
+    .c-btn-info { background: #e8f0fe; color: var(--blue); border: 1px solid #d2e3fc; }
 
-    /* نافذة تفاصيل الموقع */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.48); z-index: 500;
       display: none; align-items: flex-end; justify-content: center;
@@ -165,7 +136,7 @@
     .detail-head { display: flex; gap: 16px; align-items: center; margin-bottom: 18px; padding-left: 36px; }
     .detail-icon {
       width: 78px; height: 78px; border-radius: 20px; object-fit: cover;
-      border: 1px solid var(--border); box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+      border: 1px solid var(--border);
     }
     .detail-title { font-size: 20px; font-weight: 800; color: var(--text); line-height: 1.3; }
     .detail-owner { font-size: 14px; font-weight: 700; color: var(--play-green); margin-top: 2px; }
@@ -188,10 +159,8 @@
     .action-row { display: flex; gap: 10px; margin-bottom: 20px; }
     .btn-visit {
       flex: 2; background: var(--play-green); color: #fff; border: none;
-      padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 700;
-      cursor: pointer; transition: 0.2s;
+      padding: 12px; border-radius: 10px; font-size: 15px; font-weight: 700; cursor: pointer;
     }
-    .btn-visit:hover { background: var(--play-green-hover); }
     .btn-copy {
       flex: 1; background: #fff; color: var(--play-green);
       border: 1.5px solid var(--play-green); padding: 12px; border-radius: 10px;
@@ -201,7 +170,6 @@
     .desc-box h3 { font-size: 15px; font-weight: 800; margin-bottom: 6px; }
     .desc-box p { font-size: 14px; color: var(--muted); line-height: 1.75; white-space: pre-line; }
 
-    /* نافذة لمحة عني */
     .about-center { text-align: center; padding: 10px 6px; }
     .about-center img {
       width: 84px; height: 84px; border-radius: 20px; object-fit: cover;
@@ -209,6 +177,11 @@
     }
     .about-center h2 { font-size: 20px; font-weight: 800; margin-bottom: 10px; }
     .about-center p { font-size: 14px; color: var(--muted); line-height: 1.8; white-space: pre-line; }
+
+    .loading-msg {
+      grid-column: 1 / -1; text-align: center; color: var(--muted);
+      padding: 36px 0; font-size: 14px; font-weight: 600;
+    }
 
     #toast {
       position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
@@ -241,9 +214,11 @@
   <div class="container">
     <div class="section-head">
       <h2>المواقع المنشورة</h2>
-      <span id="sitesCounter">0 موقع</span>
+      <span id="sitesCounter">...</span>
     </div>
-    <div class="apps-grid" id="appsGrid"></div>
+    <div class="apps-grid" id="appsGrid">
+      <div class="loading-msg">جاري تحميل المواقع...</div>
+    </div>
   </div>
 
   <!-- نافذة تفاصيل الموقع -->
@@ -301,11 +276,18 @@
   <div id="toast"></div>
 
   <script>
-    const SUPABASE_URL = 'https://tzlcritzhgonvzcarsfa.supabase.co';
-    const SUPABASE_KEY = 'sb_publishable_17HmFfNRnDRFb23RQTeNAw_svAPeCl5';
-    const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    const API_BASE = 'https://tzlcritzhgonvzcarsfa.supabase.co/rest/v1';
+    const API_KEY = 'sb_publishable_17HmFfNRnDRFb23RQTeNAw_svAPeCl5';
+    const HEADERS = {
+      'apikey': API_KEY,
+      'Authorization': 'Bearer ' + API_KEY,
+      'Content-Type': 'application/json'
+    };
 
     const DEFAULT_LOGO = 'https://cdn-icons-png.flaticon.com/512/1006/1006771.png';
+    const CACHE_SETTINGS = 'store_cache_settings_v1';
+    const CACHE_SITES = 'store_cache_sites_v1';
+
     let allSites = [];
     let activeCategory = 'الكل';
 
@@ -348,37 +330,61 @@
       document.body.removeChild(ta);
     }
 
-    async function init() {
-      const { data: settings } = await db
-        .from('store_settings')
-        .select('store_name, logo_url, about_me')
-        .eq('id', 1)
-        .single();
+    function applySettings(settings) {
+      if (!settings) return;
+      const name = settings.store_name || 'معرض الأعمال';
+      const logo = settings.logo_url || DEFAULT_LOGO;
+      document.title = name;
+      document.getElementById('storeName').textContent = name;
+      document.getElementById('storeLogo').src = logo;
+      document.getElementById('aboutTitle').textContent = name;
+      document.getElementById('aboutLogo').src = logo;
+      document.getElementById('aboutText').textContent = settings.about_me || 'مرحباً بكم في معرض أعمالي.';
+    }
 
-      if (settings) {
-        const name = settings.store_name || 'معرض الأعمال';
-        const logo = settings.logo_url || DEFAULT_LOGO;
-        document.title = name;
-        document.getElementById('storeName').textContent = name;
-        document.getElementById('storeLogo').src = logo;
-        document.getElementById('aboutTitle').textContent = name;
-        document.getElementById('aboutLogo').src = logo;
-        document.getElementById('aboutText').textContent = settings.about_me || 'مرحباً بكم في معرض أعمالي.';
-      }
-
-      // جلب المواقع بترتيب الإضافة لإعطاء رقم تسلسلي ثابت 1, 2, 3...
-      const { data: sites } = await db
-        .from('public_websites')
-        .select('*')
-        .order('created_at', { ascending: true });
-
-      allSites = (sites || []).map((s, idx) => ({
-        ...s,
-        serial: idx + 1
-      }));
-
+    function applySites(sites) {
+      allSites = (sites || []).map((s, idx) => ({ ...s, serial: idx + 1 }));
       buildCategories();
       renderSites();
+    }
+
+    // 1) العرض الفوري من الذاكرة المحلية إذا وجدت
+    function loadFromCache() {
+      try {
+        const cachedSet = localStorage.getItem(CACHE_SETTINGS);
+        if (cachedSet) applySettings(JSON.parse(cachedSet));
+        const cachedSites = localStorage.getItem(CACHE_SITES);
+        if (cachedSites) applySites(JSON.parse(cachedSites));
+      } catch (e) {}
+    }
+
+    // 2) جلب أحدث البيانات من السيرفر بالتوازي وبشكل مباشر بدون مكتبات خارجية
+    async function syncFromServer() {
+      try {
+        const [setRes, sitesRes] = await Promise.all([
+          fetch(`${API_BASE}/store_settings?select=store_name,logo_url,about_me&id=eq.1`, { headers: HEADERS }),
+          fetch(`${API_BASE}/public_websites?select=*&order=created_at.asc`, { headers: HEADERS })
+        ]);
+
+        if (setRes.ok) {
+          const arr = await setRes.json();
+          if (arr && arr[0]) {
+            applySettings(arr[0]);
+            localStorage.setItem(CACHE_SETTINGS, JSON.stringify(arr[0]));
+          }
+        }
+
+        if (sitesRes.ok) {
+          const sites = await sitesRes.json();
+          applySites(sites);
+          localStorage.setItem(CACHE_SITES, JSON.stringify(sites));
+        }
+      } catch (err) {
+        if (!allSites.length) {
+          document.getElementById('appsGrid').innerHTML =
+            '<div class="loading-msg">تعذر الاتصال بالسيرفر، تأكد من الإنترنت</div>';
+        }
+      }
     }
 
     function buildCategories() {
@@ -412,7 +418,7 @@
       const grid = document.getElementById('appsGrid');
 
       if (!filtered.length) {
-        grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:#5f6368;padding:30px 0;">لا توجد مواقع مطابقة</p>';
+        grid.innerHTML = '<div class="loading-msg">لا توجد مواقع مطابقة</div>';
         return;
       }
 
@@ -420,7 +426,7 @@
         <div class="app-card">
           <div class="card-top">
             <div class="serial-badge">${s.serial}</div>
-            <img class="app-icon" src="${escapeHtml(s.logo_url || DEFAULT_LOGO)}" onerror="this.src='${DEFAULT_LOGO}'">
+            <img class="app-icon" loading="lazy" src="${escapeHtml(s.logo_url || DEFAULT_LOGO)}" onerror="this.src='${DEFAULT_LOGO}'">
             <div class="app-info">
               <div class="app-name">${escapeHtml(s.title)}</div>
               <div class="app-owner">${escapeHtml(s.owner_name)}</div>
@@ -471,24 +477,30 @@
 
       window.open(site.url, '_blank');
 
-      const { data: newCount } = await db.rpc('increment_visits', { site_id: site.id });
-      site.visits = typeof newCount === 'number' ? newCount : (site.visits || 0) + 1;
+      try {
+        const res = await fetch(`${API_BASE}/rpc/increment_visits`, {
+          method: 'POST',
+          headers: HEADERS,
+          body: JSON.stringify({ site_id: site.id })
+        });
+        const newCount = res.ok ? await res.json() : (site.visits || 0) + 1;
+        site.visits = typeof newCount === 'number' ? newCount : (site.visits || 0) + 1;
+      } catch (e) {
+        site.visits = (site.visits || 0) + 1;
+      }
 
+      localStorage.setItem(CACHE_SITES, JSON.stringify(allSites));
       if (document.getElementById('detailModal').classList.contains('open')) {
         document.getElementById('dVisits').textContent = site.visits;
       }
       renderSites();
     }
 
-    function openAboutModal() {
-      document.getElementById('aboutModal').classList.add('open');
-    }
+    function openAboutModal() { document.getElementById('aboutModal').classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
 
-    function closeModal(id) {
-      document.getElementById(id).classList.remove('open');
-    }
-
-    init();
+    loadFromCache();
+    syncFromServer();
   </script>
 </body>
 </html>
