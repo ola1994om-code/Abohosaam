@@ -11,16 +11,15 @@
       --play-green: #01875f;
       --play-green-dark: #016b4b;
       --bg: #ffffff;
-      --surface: #f4f7f6;
       --text: #202124;
       --muted: #5f6368;
       --border: #e8eaed;
       --blue: #1a73e8;
+      --purple: #7b1fa2;
     }
     * { box-sizing: border-box; font-family: 'Cairo', Tahoma, Arial, sans-serif; margin: 0; padding: 0; }
     body { background: var(--bg); color: var(--text); padding-bottom: 40px; }
 
-    /* الشريط العلوي */
     header {
       position: sticky; top: 0; z-index: 100; background: #ffffff;
       border-bottom: 1px solid var(--border); padding: 12px 16px;
@@ -41,7 +40,6 @@
       cursor: pointer; white-space: nowrap;
     }
 
-    /* البحث والتصنيفات */
     .controls { max-width: 960px; margin: 14px auto 0; padding: 0 16px; }
     .search-box {
       display: flex; align-items: center; background: #f1f3f4;
@@ -66,7 +64,6 @@
     }
     .chip.active { background: #e6f4ea; color: var(--play-green); border-color: #ceead6; }
 
-    /* قائمة المواقع */
     .container { max-width: 960px; margin: 12px auto; padding: 0 16px; }
     .section-head {
       display: flex; justify-content: space-between; align-items: center;
@@ -102,7 +99,7 @@
       white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
     .app-owner { font-size: 12px; color: var(--play-green); font-weight: 700; margin: 2px 0 3px; }
-    .app-stats { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+    .app-stats { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     .card-actions {
       display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 8px;
@@ -117,9 +114,7 @@
     .c-btn-copy { background: #e6f4ea; color: var(--play-green); border: 1px solid #ceead6; }
     .c-btn-info { background: #e8f0fe; color: var(--blue); border: 1px solid #d2e3fc; }
 
-    /* =========================================
-       صفحة بيانات الموقع الكاملة (الاحترافية للتصوير)
-       ========================================= */
+    /* صفحة بيانات العمل الكاملة */
     #detailPage {
       position: fixed; inset: 0; z-index: 600;
       background: linear-gradient(180deg, #eef6f3 0%, #f8fafb 100%);
@@ -155,10 +150,9 @@
       box-shadow: 0 14px 36px rgba(1, 135, 95, 0.10);
     }
 
-    /* الترويسة الخضراء للبوستر */
     .poster-hero {
       background: linear-gradient(135deg, #01875f 0%, #00a876 100%);
-      padding: 18px 18px 54px; position: relative; text-align: center;
+      padding: 16px 18px 52px; position: relative; text-align: center;
       color: #ffffff; overflow: hidden;
     }
     .poster-hero::before, .poster-hero::after {
@@ -170,7 +164,7 @@
 
     .hero-badges {
       display: flex; justify-content: space-between; align-items: center;
-      position: relative; z-index: 2;
+      position: relative; z-index: 2; gap: 8px;
     }
     .hero-pill {
       background: rgba(255,255,255,0.20); backdrop-filter: blur(4px);
@@ -178,69 +172,68 @@
       color: #ffffff; border: 1px solid rgba(255,255,255,0.28);
     }
 
-    /* شعار الموقع البارز */
     .poster-logo-wrap {
       margin-top: -46px; display: flex; justify-content: center;
       position: relative; z-index: 3;
     }
     .poster-logo {
-      width: 96px; height: 96px; border-radius: 24px; object-fit: cover;
+      width: 92px; height: 92px; border-radius: 22px; object-fit: cover;
       border: 4px solid #ffffff; background: #ffffff;
       box-shadow: 0 8px 22px rgba(0,0,0,0.14);
     }
 
-    .poster-body { padding: 12px 18px 18px; text-align: center; }
+    .poster-body { padding: 10px 18px 16px; text-align: center; }
     .poster-title {
-      font-size: 22px; font-weight: 900; color: var(--text);
+      font-size: 21px; font-weight: 900; color: var(--text);
       line-height: 1.3; margin-bottom: 6px;
     }
     .poster-owner {
       display: inline-block; background: #e6f4ea; color: var(--play-green);
-      padding: 4px 14px; border-radius: 20px; font-size: 13px; font-weight: 800;
-      margin-bottom: 16px;
+      padding: 3px 14px; border-radius: 20px; font-size: 13px; font-weight: 800;
+      margin-bottom: 14px;
     }
 
-    /* البطاقات الملونة للبيانات */
+    /* شبكة 2×2 ملونة للبيانات والسعر */
     .poster-stats {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      margin-bottom: 16px;
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px;
+      margin-bottom: 14px;
     }
     .p-stat {
-      border-radius: 14px; padding: 10px 6px; text-align: center;
+      border-radius: 14px; padding: 9px 8px; text-align: center;
       border: 1px solid transparent;
     }
+    .p-stat.purple { background: #f8f0fc; border-color: #e5c9f2; }
     .p-stat.green { background: #effaf5; border-color: #d1f0e1; }
     .p-stat.blue { background: #eff5ff; border-color: #d4e4ff; }
     .p-stat.amber { background: #fff8eb; border-color: #fde6b9; }
 
     .p-stat-val {
-      display: block; font-size: 14px; font-weight: 800; color: var(--text);
-      margin-bottom: 2px; word-break: break-word;
+      display: block; font-size: 14.5px; font-weight: 900; color: var(--text);
+      margin-bottom: 1px; word-break: break-word;
     }
+    .p-stat.purple .p-stat-val { color: #7b1fa2; }
     .p-stat.green .p-stat-val { color: #017552; }
     .p-stat.blue .p-stat-val { color: #1558b0; }
     .p-stat.amber .p-stat-val { color: #b06000; }
     .p-stat-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
 
-    /* صندوق الوصف */
     .poster-desc {
       background: #f8f9fa; border: 1px solid var(--border);
       border-right: 4px solid var(--play-green);
-      border-radius: 14px; padding: 12px 14px; text-align: right;
-      margin-bottom: 16px;
+      border-radius: 14px; padding: 11px 14px; text-align: right;
+      margin-bottom: 14px;
     }
     .poster-desc-title {
       font-size: 12px; font-weight: 800; color: var(--play-green);
-      margin-bottom: 4px;
+      margin-bottom: 3px;
     }
     .poster-desc p {
-      font-size: 13.5px; color: #3c4043; line-height: 1.75; white-space: pre-line;
+      font-size: 13px; color: #3c4043; line-height: 1.7; white-space: pre-line;
     }
 
-    /* أزرار التفاعل داخل الصفحة */
     .poster-actions {
       display: grid; grid-template-columns: 1.5fr 1fr; gap: 10px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .btn-visit {
       background: var(--play-green); color: #fff; border: none;
@@ -253,10 +246,9 @@
       border-radius: 12px; font-size: 14px; font-weight: 800; cursor: pointer;
     }
 
-    /* توقيع البراند الخاص بك (يظهر في كل لقطة شاشة) */
     .poster-footer {
       background: #f4f7f6; border-top: 1px dashed #d5dfdc;
-      padding: 12px 16px; display: flex; align-items: center;
+      padding: 11px 16px; display: flex; align-items: center;
       justify-content: center; gap: 10px;
     }
     .poster-footer img {
@@ -271,16 +263,15 @@
       display: block; font-size: 13.5px; color: var(--text); font-weight: 900;
     }
 
-    /* وضع التصوير الصافي (يخفي الأزرار العلوية وأزرار الفتح والنسخ) */
+    /* وضع التصوير الصافي بدون أي كتابة أو أزرار إضافية */
     #detailPage.snap-mode .dp-topbar,
     #detailPage.snap-mode .poster-actions {
       display: none !important;
     }
     #detailPage.snap-mode .dp-wrapper {
-      padding: 18px 14px;
+      padding: 16px 14px;
     }
 
-    /* نافذة لمحة عني */
     .modal-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,0.48); z-index: 500;
       display: none; align-items: flex-end; justify-content: center;
@@ -336,22 +327,22 @@
   <div class="controls">
     <div class="search-box">
       <span>🔍</span>
-      <input type="text" id="searchInput" placeholder="ابحث عن موقع أو مالك..." oninput="renderSites()">
+      <input type="text" id="searchInput" placeholder="ابحث عن عمل، مالك، أو تصنيف..." oninput="renderSites()">
     </div>
     <div class="chips" id="categoryChips"></div>
   </div>
 
   <div class="container">
     <div class="section-head">
-      <h2>المواقع المنشورة</h2>
+      <h2>الأعمال المنشورة</h2>
       <span id="sitesCounter">...</span>
     </div>
     <div class="apps-grid" id="appsGrid">
-      <div class="loading-msg">جاري تحميل المواقع...</div>
+      <div class="loading-msg">جاري تحميل الأعمال...</div>
     </div>
   </div>
 
-  <!-- صفحة بيانات الموقع الكاملة (الاحترافية للتصوير) -->
+  <!-- صفحة بيانات العمل الكاملة -->
   <div id="detailPage" onclick="exitSnapModeIfActive()">
     <div class="dp-topbar" onclick="event.stopPropagation()">
       <button class="dp-back-btn" onclick="closeDetailPage()">➜ رجوع</button>
@@ -376,6 +367,10 @@
           <div id="dOwner" class="poster-owner"></div>
 
           <div class="poster-stats">
+            <div class="p-stat purple">
+              <span id="dPrice" class="p-stat-val">حسب الطلب</span>
+              <span class="p-stat-lbl">السعر</span>
+            </div>
             <div class="p-stat green">
               <span id="dVisits" class="p-stat-val">0</span>
               <span class="p-stat-lbl">الزيارات</span>
@@ -391,7 +386,7 @@
           </div>
 
           <div class="poster-desc">
-            <div class="poster-desc-title">لمحة عن هذا الموقع</div>
+            <div class="poster-desc-title">لمحة عن هذا العمل</div>
             <p id="dDesc"></p>
           </div>
 
@@ -436,8 +431,8 @@
     };
 
     const DEFAULT_LOGO = 'https://cdn-icons-png.flaticon.com/512/1006/1006771.png';
-    const CACHE_SETTINGS = 'store_cache_settings_v1';
-    const CACHE_SITES = 'store_cache_sites_v1';
+    const CACHE_SETTINGS = 'store_cache_settings_v2';
+    const CACHE_SITES = 'store_cache_sites_v2';
 
     let allSites = [];
     let activeCategory = 'الكل';
@@ -446,7 +441,7 @@
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.style.display = 'block';
-      setTimeout(() => t.style.display = 'none', 2400);
+      setTimeout(() => t.style.display = 'none', 2200);
     }
 
     function escapeHtml(str) {
@@ -458,7 +453,7 @@
     function copyTextSafe(text) {
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text)
-          .then(() => showToast('تم نسخ رابط الموقع'))
+          .then(() => showToast('تم نسخ الرابط'))
           .catch(() => fallbackCopy(text));
       } else {
         fallbackCopy(text);
@@ -474,7 +469,7 @@
       ta.select();
       try {
         document.execCommand('copy');
-        showToast('تم نسخ رابط الموقع');
+        showToast('تم نسخ الرابط');
       } catch (e) {
         showToast('تعذر النسخ تلقائياً');
       }
@@ -561,15 +556,16 @@
           String(s.serial) === q ||
           (s.title || '').toLowerCase().includes(q) ||
           (s.owner_name || '').toLowerCase().includes(q) ||
+          (s.category || '').toLowerCase().includes(q) ||
           (s.description || '').toLowerCase().includes(q);
         return matchCat && matchQ;
       });
 
-      document.getElementById('sitesCounter').textContent = filtered.length + ' موقع';
+      document.getElementById('sitesCounter').textContent = filtered.length + ' عمل';
       const grid = document.getElementById('appsGrid');
 
       if (!filtered.length) {
-        grid.innerHTML = '<div class="loading-msg">لا توجد مواقع مطابقة</div>';
+        grid.innerHTML = '<div class="loading-msg">لا توجد أعمال مطابقة</div>';
         return;
       }
 
@@ -607,6 +603,7 @@
       document.getElementById('dLogo').src = s.logo_url || DEFAULT_LOGO;
       document.getElementById('dTitle').textContent = s.title;
       document.getElementById('dOwner').textContent = 'المالك: ' + s.owner_name;
+      document.getElementById('dPrice').textContent = (s.price && s.price.trim()) ? s.price : 'حسب الطلب';
       document.getElementById('dVisits').textContent = s.visits || 0;
       document.getElementById('dDate').textContent = s.release_date || '-';
       document.getElementById('dCat').textContent = s.category || 'عام';
@@ -629,8 +626,8 @@
     }
 
     function enterSnapMode() {
+      document.getElementById('toast').style.display = 'none';
       document.getElementById('detailPage').classList.add('snap-mode');
-      showToast('التقط الشاشة الآن — المس أي مكان للعودة');
     }
 
     function exitSnapModeIfActive() {
